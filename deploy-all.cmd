@@ -1,8 +1,11 @@
 @echo off
 setlocal
 
-call "%~dp0deploy-server.cmd" %*
-if errorlevel 1 exit /b %errorlevel%
+where pwsh.exe >nul 2>nul
+if %errorlevel% equ 0 (
+  pwsh.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0deploy\all.ps1" %*
+) else (
+  powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0deploy\all.ps1" %*
+)
 
-call "%~dp0deploy-camera.cmd"
 exit /b %errorlevel%

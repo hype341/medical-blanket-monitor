@@ -285,6 +285,7 @@ npx skills add https://github.com/youlaitech/youlai-skills --skill vue3-element-
 | 服务器（前端 + Java 后端） | `.\deploy-server.cmd` |
 | 摄像头（GStreamer + MediaMTX） | `.\deploy-camera.cmd` |
 | 全部发布 | `.\deploy-all.cmd` |
+| Windows 双击一键部署 | `一键部署.cmd` |
 
 服务器与摄像头均使用专用 SSH 密钥、受限 root 发布命令和部署前自动备份。
 
@@ -294,10 +295,21 @@ npx skills add https://github.com/youlaitech/youlai-skills --skill vue3-element-
 
 服务器命令会完成类型检查、生产构建、后端测试、上传、备份、Nginx 校验和失败
 自动回滚。摄像头命令会更新 GStreamer、MediaMTX、录像服务并执行 RTSP 健康检查。
+完整一键部署还会验证网站、后端、MQTT 和摄像头，并生成
+`output/deploy/last-deployment.json` 部署报告。
 只上传已构建文件、不重新构建：
 
 ```powershell
 .\deploy-server.cmd -SkipBuild
+```
+
+部署到另一组地址：
+
+```powershell
+.\deploy-all.cmd `
+  -ServerHost 新服务器IP `
+  -CameraHost 新摄像头IP `
+  -PlatformServerHost 新平台IP
 ```
 
 完整交接文档：

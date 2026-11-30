@@ -31,10 +31,15 @@
 | 只发布网页和 Java 后端 | `deploy-server.cmd` |
 | 只发布摄像头脚本和 MediaMTX 配置 | `deploy-camera.cmd` |
 | 同时发布服务器和摄像头 | `deploy-all.cmd` |
+| Windows 直接双击 | `一键部署.cmd` |
 
 服务器发布包含 TypeScript 检查、前端构建、后端测试与打包、上传、备份、Nginx
 校验和健康检查。摄像头发布包含上传、备份、安装服务、更新 MediaMTX、重启和
 RTSP 视频轨道检查，失败会自动恢复上一版。
+
+完整一键部署默认使用网站 `172.20.10.12` 和摄像头 `172.20.10.10`，依次执行
+服务器发布、后端与 MQTT 健康检查、摄像头发布，并把结果写入
+`output/deploy/last-deployment.json`。
 
 首次把项目放到一台新 Windows 电脑时，需要先准备两个部署密钥：
 

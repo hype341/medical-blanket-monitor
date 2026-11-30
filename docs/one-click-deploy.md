@@ -1,6 +1,6 @@
 # 医用智能毯平台一键部署说明
 
-更新日期：2026-11-07
+更新日期：2026-11-30
 
 ## 当前部署信息
 
@@ -16,42 +16,63 @@
 | 服务器发布命令 | /usr/local/bin/blanket-deploy |
 | 自动备份目录 | /var/backups/blanket |
 
-## 日常一键部署
+## 统一一键部署
 
-在项目根目录双击 `deploy.cmd`，或执行：
+在项目根目录双击 `一键部署.cmd`，或执行：
 
 ```powershell
-.\deploy.cmd
+.\deploy-all.cmd
 ```
 
-也可以直接运行 PowerShell 脚本：
+默认同时发布：
+
+```text
+网站服务器：172.20.10.12
+摄像头节点：172.20.10.10
+医用平台：  172.20.10.12
+```
 
 脚本会依次完成：
 
 1. TypeScript 类型检查。
 2. 构建 Vue 生产静态文件。
-3. 通过专用 SSH 密钥上传 dist。
-4. 在服务器 /var/www/blanket 创建部署前备份。
-5. 更新网站文件并修正 www-data 权限。
-6. 执行 nginx -t 校验配置。
-7. 校验失败时自动恢复上一版。
-8. 校验成功后平滑重载 Nginx。
+3. 运行后端测试并打包 JAR。
+4. 通过专用 SSH 密钥上传服务器发布包。
+5. 在服务器创建部署前备份并更新网站与后端。
+6. 执行 Nginx 校验、后端健康检查和 MQTT 状态检查。
+7. 通过摄像头专用密钥上传摄像头发布包。
+8. 更新 GStreamer、MediaMTX、录像和内存维护服务。
+9. 验证摄像头 RTSP 实时视频。
+10. 将结果写入 `output/deploy/last-deployment.json`。
+11. 任一步骤失败时停止并保留对应服务器或摄像头的自动回滚结果。
+
+只发布服务器：
+
+```powershell
+.\deploy-server.cmd
+```
+
+只发布摄像头：
+
+```powershell
+.\deploy-camera.cmd
+```
 
 ## 可选参数
 
-只上传已经构建好的 dist，不重新构建：
+统一发布时只上传已经构建好的文件：
 
 ```powershell
-.\deploy.cmd -SkipBuild
+.\deploy-all.cmd -SkipBuild
 ```
 
-部署到另一台同结构服务器：
+部署到另一组地址：
 
 ```powershell
-.\deploy.cmd `
-  -ServerHost 172.20.10.200 `
-  -ServerUser h `
-  -KeyPath "$env:USERPROFILE\.ssh\blanket_deploy_ed25519"
+.\deploy-all.cmd `
+  -ServerHost 新服务器IP `
+  -CameraHost 新摄像头IP `
+  -PlatformServerHost 新平台IP
 ```
 
 ## 当前已补充的服务器配置
